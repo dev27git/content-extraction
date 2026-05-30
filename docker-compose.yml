@@ -1,0 +1,33 @@
+services:
+  service:
+    build: .
+    environment:
+      ADDR: ":8080"
+      TIKA_URL: "${TIKA_URL:-http://tika:9998}"
+      TIKA_FALLBACK_ENABLED: "${TIKA_FALLBACK_ENABLED:-true}"
+      TIKA_TIMEOUT_MS: "${TIKA_TIMEOUT_MS:-120000}"
+      OCR_ENABLED: "${OCR_ENABLED:-true}"
+      OCR_TIMEOUT_MS: "${OCR_TIMEOUT_MS:-5000}"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4318"
+      OTEL_TRACES_EXPORTER: "otlp"
+    ports:
+      - "8080:8080"
+    depends_on:
+      tika:
+        condition: service_started
+      jaeger:
+        condition: service_started
+
+  tika:
+    image: apache/tika:2.9.2.1
+    ports:
+      - "9998:9998"
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.57
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
